@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>College visit feedback</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div><div class="banner"><img class="emblem" src="/college-logo.png" alt="Guru Nanak College emblem" width="96" height="96"><p class="college"><span id="college"></span><small id="place"></small></p></div><h1 data-i18n>Now you give the marks</h1><p data-i18n>You studied here and got your marksheet. Today, fill in ours. It takes about one minute.</p><button type="button" class="lang" id="lang" lang="ta">தமிழ்</button></div></header>
+<main>
+<div class="progress" id="progress"><span><span data-i18n>Filled</span> <b id="count">0/8</b></span><progress id="meter" max="8" value="0"></progress></div>
+<form id="form" novalidate>
+  <h2 data-i18n>Your details</h2>
+  <label for="name" data-i18n>Name</label><input id="name" name="name" maxlength="80" autocomplete="name" required>
+  <label for="department" data-i18n>Department you studied in</label><select id="department" name="department" required></select>
+  <label for="passedYear" data-i18n>Passed out year</label><input id="passedYear" name="passedYear" type="number" inputmode="numeric" min="1970" required>
+  <label for="purpose" data-i18n>What work did you come for?</label><select id="purpose" name="purpose" required></select>
+
+  <h2 data-i18n>Which offices did you go to?</h2>
+  <div class="chips tiles" id="offices"></div>
+  <div class="marksheet" id="marksheet" hidden>
+    <p class="head"><span data-i18n>Office</span><span data-i18n>Your grade</span></p>
+    <ol class="route" id="route" aria-live="polite"></ol>
+    <p class="result" id="grade" role="status"></p>
+  </div>
+
+  <h2 data-i18n>How many times did you come for this work?</h2>
+  <div class="chips">
+    <label><input type="radio" name="times" value="1"><span data-i18n>Once</span></label>
+    <label><input type="radio" name="times" value="2"><span data-i18n>Twice</span></label>
+    <label><input type="radio" name="times" value="3+"><span data-i18n>3 times or more</span></label>
+  </div>
+  <h2 data-i18n>How long did you wait today?</h2>
+  <div class="chips">
+    <label><input type="radio" name="wait" value="under 30 minutes"><span data-i18n>Under 30 minutes</span></label>
+    <label><input type="radio" name="wait" value="30 minutes to 2 hours"><span data-i18n>30 minutes to 2 hours</span></label>
+    <label><input type="radio" name="wait" value="over 2 hours"><span data-i18n>Over 2 hours</span></label>
+  </div>
+
+  <h2 data-i18n>Did your work get done?</h2>
+  <div class="chips">
+    <label><input type="radio" name="outcome" value="yes"><span data-i18n>Yes</span></label>
+    <label><input type="radio" name="outcome" value="partly"><span data-i18n>Partly</span></label>
+    <label><input type="radio" name="outcome" value="no"><span data-i18n>No</span></label>
+  </div>
+  <h2 data-i18n>How was your visit overall? (optional)</h2>
+  <div class="chips stars">
+    <label><input type="radio" name="stars" value="1" aria-label="1 / 5"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" name="stars" value="2" aria-label="2 / 5"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" name="stars" value="3" aria-label="3 / 5"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" name="stars" value="4" aria-label="4 / 5"><span aria-hidden="true">★</span></label>
+    <label><input type="radio" name="stars" value="5" aria-label="5 / 5"><span aria-hidden="true">★</span></label>
+  </div>
+  <h2 data-i18n>What should the college improve? (optional)</h2>
+  <div class="chips" id="ideas"></div>
+  <label for="thanks-to" data-i18n>Did any staff member help you well? Thank them by name (optional)</label><input id="thanks-to" name="thanks" maxlength="100">
+  <label for="comment" data-i18n>Anything else to tell us? (optional)</label><textarea id="comment" name="comment" rows="4" maxlength="1000"></textarea>
+  <button type="button" class="quiet speak" id="speak" hidden><span aria-hidden="true">🎤 </span><span data-i18n>Speak instead of typing</span></button>
+  <p class="error" id="error" role="alert"></p>
+  <button class="wideButton" data-i18n>Send feedback</button>
+</form>
+
+<section id="thanks" class="sheet" hidden tabindex="-1">
+  <h2 data-i18n>Thank you. Your feedback reached us.</h2>
+  <div class="stamp"><span data-i18n>RECEIVED</span><strong id="ref"></strong><span id="today"></span></div>
+  <p data-i18n>Take a screenshot. Use this number below to see the reply from the college.</p>
+</section>
+
+<h2 data-i18n>Check the reply to your feedback</h2>
+<form id="check" class="bar">
+  <div><label for="code" data-i18n>Reference number</label><input id="code" maxlength="8" autocapitalize="characters" required></div>
+  <button class="quiet" data-i18n>Check reply</button>
+</form>
+<p id="result" role="status"></p>
+</main>
+<script src="/config.js"></script><script src="/tamil.js"></script><script src="/form.js"></script>
+</body>
+</html>

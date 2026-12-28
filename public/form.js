@@ -1,0 +1,143 @@
+const $ = (id) => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const chip = (type, name, value, label, cls, face = '') => el('label', {}, el('input', { type, name, value }), el('span', { className: cls || '' }, face ? el('i', { ariaHidden: 'true' }, face.trim()) : '', words(label)));
+
+// Language: the page keeps English values, only what the student reads changes.
+let lang = 'en';
+const t = (s) => (lang === 'ta' && TAMIL[s]) || s;
+const words = (s) => { const n = el('span', {}, t(s)); n.dataset.i18n = s; return n; };
+function setLanguage(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  for (const n of document.querySelectorAll('[data-i18n]')) {
+    n.dataset.i18n ||= n.textContent;
+    n.textContent = t(n.dataset.i18n);
+  }
+  $('lang').textContent = lang === 'ta' ? 'English' : 'தமிழ்';
+  $('lang').lang = lang === 'ta' ? 'en' : 'ta';
+  $('error').textContent = $('result').textContent = '';
+  try { localStorage.setItem('lang', lang); } catch {}
+}
+$('lang').addEventListener('click', () => setLanguage(lang === 'ta' ? 'en' : 'ta'));
+
+$('college').textContent = CONFIG.college;
+$('place').textContent = CONFIG.place || '';
+for (const [id, list] of [['department', CONFIG.departments], ['purpose', CONFIG.purposes]]) {
+  $(id).append(...[['Choose one', ''], ...list.map((v) => [v, v])].map(([text, value]) => {
+    const option = new Option(text, value);
+    option.dataset.i18n = text;
+    return option;
+  }));
+}
+$('passedYear').max = new Date().getFullYear();
+const PROBLEMS = ['Long queue', 'Staff not available', 'Asked to come again', 'No clear information', 'Extra documents asked', 'Rude behaviour'];
+const IDEAS = ['Apply for certificates online', 'Faster processing', 'One counter for everything', 'Clear list of documents', 'Better signboards', 'Seats and drinking water'];
+const ICONS = { 'College office': '🏛️', 'Exam cell': '📝', 'Accounts': '💳', 'My department (HOD)': '🎓', 'Library': '📚', "Principal's office": '🖋️' };
+$('offices').append(...CONFIG.offices.map((o) => chip('checkbox', 'office', o, o, '', ICONS[o] || '🏢')));
+
+$('ideas').append(...IDEAS.map((i) => chip('checkbox', 'idea', i, i)));
+
+$('offices').addEventListener('change', (e) => {
+  const { value, checked } = e.target;
+  const i = CONFIG.offices.indexOf(value);
+  if (!checked) { $(`stop${i}`).remove(); return grade(); }
+  const faces = [['good', '😀 ', 'Good'], ['okay', '😐 ', 'Okay'], ['bad', '😞 ', 'Bad']].map(([v, face, label]) => chip('radio', `rate${i}`, v, label, v, face));
+  const stop = el('li', { id: `stop${i}` }, el('b', {}, words(value)), el('div', { className: 'chips', role: 'group', ariaLabel: value }, ...faces));
+  const tags = el('div', { className: 'problems', hidden: true }, el('p', {}, words('What went wrong? Tap all that apply')),
+    el('div', { className: 'chips' }, ...PROBLEMS.map((p) => chip('checkbox', `problem${i}`, p, p))));
+  stop.append(tags);
+  stop.addEventListener('change', (ev) => { if (ev.target.type === 'radio') tags.hidden = ev.target.value === 'good'; });
+  stop.dataset.office = value;
+  stop.addEventListener('change', grade);
+  $('route').append(stop);
+  grade();
+});
+
+// The college's result on its own marksheet, shown once every office has a grade.
+function grade() {
+  const stops = [...$('route').children];
+  $('marksheet').hidden = !stops.length;
+  const marks = stops.map((s) => s.querySelector('input[type=radio]:checked')?.value);
+  const result = !stops.length || marks.includes(undefined) ? ''
+    : marks.includes('bad') ? 'Result: needs improvement'
+    : marks.includes('okay') ? 'Result: pass' : 'Result: first class';
+  $('grade').replaceChildren(...(result ? [words(result)] : []));
+  $('grade').className = `result ${marks.includes('bad') ? 'bad' : 'good'}`;
+}
+
+// How much of the form is filled: the eight things that are compulsory.
+function progress() {
+  const form = $('form');
+  const stops = [...$('route').children];
+  const done = [
+    ...['name', 'department', 'passedYear', 'purpose'].map((id) => $(id).value.trim()),
+    stops.length && stops.every((s) => s.querySelector('input[type=radio]:checked')),
+    ...['times', 'wait', 'outcome'].map((n) => form.querySelector(`input[name=${n}]:checked`)),
+  ].filter(Boolean).length;
+  $('meter').value = done;
+  if ($('count').textContent !== `${done}/8`) $('count').textContent = `${done}/8`;
+}
+for (const type of ['input', 'change']) $('form').addEventListener(type, progress);
+$('offices').addEventListener('change', progress);
+
+// Speaking the comment, only on browsers that can do it.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  $('speak').hidden = false;
+  $('speak').addEventListener('click', () => {
+    const listener = new Speech();
+    listener.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
+    listener.onresult = (e) => { $('comment').value = `${$('comment').value} ${e.results[0][0].transcript}`.trim().slice(0, 1000); };
+    listener.onend = () => { $('speak').disabled = false; };
+    listener.onerror = () => { $('error').textContent = t('Could not hear you. Please type instead.'); };
+    $('speak').disabled = true;
+    listener.start();
+  });
+}
+
+async function request(url, body) {
+  const res = await fetch(url, body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+const message = (e) => (e instanceof TypeError || e instanceof SyntaxError ? t('Could not reach the college server. Check your internet and try again.') : t(e.message));
+
+$('form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = Object.fromEntries(new FormData(e.target));
+  const stops = [...$('route').children];
+  data.visits = stops.map((s) => ({ office: s.dataset.office, rating: s.querySelector('input[type=radio]:checked')?.value,
+    problems: [...s.querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value) }));
+  data.ideas = [...$('ideas').querySelectorAll('input:checked')].map((c) => c.value);
+  const missed = data.visits.find((v) => !v.rating);
+  if (missed) { $('error').textContent = `${t('Rate your visit to')} ${t(missed.office)}.`; return; }
+  const button = e.target.querySelector('button.wideButton');
+  button.disabled = true;
+  $('error').textContent = '';
+  try {
+    const { ref } = await request('/api/feedback', data);
+    $('ref').textContent = ref;
+    $('today').textContent = new Date().toLocaleDateString('en-IN');
+    e.target.hidden = true;
+    $('progress').hidden = true;
+    $('thanks').hidden = false;
+    $('thanks').focus();
+    $('code').value = ref;
+  } catch (err) {
+    $('error').textContent = message(err);
+  }
+  button.disabled = false;
+});
+
+$('check').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    const s = await request(`/api/status?ref=${encodeURIComponent($('code').value.trim())}`);
+    $('result').textContent = `${s.status === 'solved' ? t('Solved.') : t('Waiting.')} ${s.reply || t('No reply yet.')}`;
+  } catch (err) {
+    $('result').textContent = message(err);
+  }
+});
+
+try { if (localStorage.getItem('lang') === 'ta') setLanguage('ta'); } catch {}

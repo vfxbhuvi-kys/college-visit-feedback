@@ -1,0 +1,18 @@
+{
+  "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/api/:route*",
+      "destination": "/api/index?route=:route*"
+    },
+    {
+      "source": "/college-logo.png",
+      "destination": "https://raw.githubusercontent.com/vfxbhuvi-kys/guru-nanak-college-parent-app/21506b8b27a3f2ded5a11ceea9ef731c101c7e1193c6de61abed385303116c2d/public/logo-192.png"
+    }
+  ],
+  "framework": null,
+  "outputDirectory": "public",
+  "regions": [
+    "sin1"
+  ]
+}

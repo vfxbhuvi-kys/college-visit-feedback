@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>QR code poster</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div><div class="banner"><img class="emblem" src="/college-logo.png" alt="Guru Nanak College emblem" width="96" height="96"></div><h1>Came for your marksheet or certificate?</h1><p lang="ta">மதிப்பெண் அல்லது சான்றிதழ் வாங்க வந்தீர்களா?</p><p id="college"></p></div></header>
+<main class="poster">
+  <h2>Scan this code and tell us how your visit went</h2>
+  <h2 lang="ta">QR குறியீட்டை ஸ்கேன் செய்து உங்கள் கருத்தைச் சொல்லுங்கள்</h2>
+  <img src="/api/qr" alt="QR code that opens the feedback form">
+  <p>Open your phone camera and point it at the code.</p>
+  <button class="noprint" onclick="print()">Print poster</button>
+</main>
+<script src="/config.js"></script><script>document.getElementById('college').textContent = CONFIG.college;</script>
+</body>
+</html>
