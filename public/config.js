@@ -4,7 +4,7 @@ window.CONFIG = {
   place: 'Chennai - 600 042',
   // Courses by stream. The short code is saved with the course, because some courses run in more than one stream.
   departments: [
-    { group: 'UG: Government Aided Stream (8.00 am to 1.00 pm)', code: 'GAS', courses: [
+    { group: 'UG: Government Aided Stream', code: 'GAS', courses: [
       'B.A. (Economics)',
       'B.A. (Defence and Strategic Studies)',
       'B.Sc. (Mathematics)',
@@ -15,7 +15,7 @@ window.CONFIG = {
       'B.Com. (General)',
       'B.Com. (Corporate Secretaryship)',
     ] },
-    { group: 'UG: Self-Financing Stream I (8.00 am to 1.00 pm)', code: 'SFS-I', courses: [
+    { group: 'UG: Self-Financing Stream I', code: 'SFS-I', courses: [
       'B.A. (English)',
       'B.A. (Sociology)',
       'B.A. (Defence and Strategic Studies)',
@@ -30,7 +30,7 @@ window.CONFIG = {
       'B.Com. (Computer Applications)',
       'B.Com. (Professional Accounting)',
     ] },
-    { group: 'UG: Self-Financing Stream II (1.10 pm to 6.10 pm)', code: 'SFS-II', courses: [
+    { group: 'UG: Self-Financing Stream II', code: 'SFS-II', courses: [
       'BBA (Bachelor of Business Administration)',
       'BBA (Bachelor of Business Administration) - Retail Management',
       'BCA (Bachelor of Computer Applications)',
@@ -43,12 +43,12 @@ window.CONFIG = {
       'B.Com. (Marketing Management)',
       'B.Sc. Computer Science with Artificial Intelligence',
     ] },
-    { group: 'PG: Government Aided Stream (8.00 am to 1.00 pm)', code: 'GAS', courses: [
+    { group: 'PG: Government Aided Stream', code: 'GAS', courses: [
       'M.A. (Economics)',
       'M.Sc. (Chemistry)',
       'M.Com. (General)',
     ] },
-    { group: 'PG: Self-Financing Stream I (8.00 am to 1.00 pm)', code: 'SFS-I', courses: [
+    { group: 'PG: Self-Financing Stream I', code: 'SFS-I', courses: [
       'M.Sc. Computer Science with Artificial Intelligence',
       'M.A. (Defence and Strategic Studies)',
       'M.S.W. (Master of Social Work)',
