@@ -62,7 +62,10 @@ button:disabled { opacity:.6; }
 .entry { overflow-wrap:anywhere; }
 .entry p { margin:6px 0; }
 .poster { text-align:center; }
-.poster img { width:min(100%,360px); background:#fff; border-radius:24px; padding:10px; }
+.qr { position:relative; width:min(100%,360px); margin:0 auto; padding:10px; border-radius:36px; background:linear-gradient(135deg,#7c3aed,#f472b6,#fbbf24); }
+.qr .code { display:block; width:100%; background:#fff; border-radius:28px; padding:8px; }
+.qr .mark { position:absolute; top:50%; left:50%; width:21%; transform:translate(-50%,-50%); border-radius:50%; background:#fff; padding:3px; }
+.poster .scan { display:inline-block; margin:14px 0 4px; padding:8px 20px; border-radius:99px; background:var(--violet); color:#fff; font-weight:800; }
 [hidden] { display:none !important; }
 /* Paper stays white when saved as PDF or printed */
 @media print { :root { color-scheme:light; --bg:#fff; --card:#fff; --line:#bbb; --text:#000; --soft:#333; --good:#15803d; --okay:#92400e; --bad:#be123c; } header { background:none; } header p, header .college { color:#000; } .noprint { display:none !important; } .sheet { break-inside:avoid; } * { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
