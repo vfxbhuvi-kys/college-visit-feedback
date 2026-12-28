@@ -85,3 +85,9 @@ test('QR code points at this website', async () => {
   const res = await call('/api/qr');
   assert.match(res.headers.get('content-type'), /svg/);
 });
+
+test('logout clears the login cookie', async () => {
+  const res = await call('/api/admin/logout', {});
+  assert.strictEqual(res.status, 200);
+  assert.match(res.headers.get('set-cookie'), /^vp=;.*Max-Age=0/);
+});

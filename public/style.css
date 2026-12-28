@@ -160,3 +160,4 @@ progress::-moz-progress-bar { background:var(--lilac); }
 .panel summary::after { margin-right:6px; }
 #all { margin-top:20px; }
 @media screen and (prefers-reduced-motion:no-preference) { .vp details[open] > :not(summary) { animation:rise .3s ease-out both; } }
+.vp button.quiet.logout { border-color:var(--bad); color:var(--bad); }

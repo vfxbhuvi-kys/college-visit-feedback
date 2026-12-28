@@ -97,6 +97,11 @@ function entry(r) {
   return card;
 }
 
+$('logout').addEventListener('click', async () => {
+  const res = await fetch('/api/admin/logout', { method: 'POST' }).catch(() => null);
+  if (!res?.ok) { $('summary').textContent = 'Could not log out. Check your internet and try again.'; return; }
+  location.reload(); // drops the students' details from the screen
+});
 $('all').addEventListener('click', () => {
   const open = $('all').getAttribute('aria-pressed') !== 'true';
   for (const d of document.querySelectorAll('#dash details')) d.open = open;
