@@ -141,3 +141,22 @@ progress::-moz-progress-bar { background:var(--lilac); }
   .chips input:checked + span { animation:tap .25s ease-out; }
 }
 @keyframes tap { 50% { transform:scale(.94); } }
+/* Folding sections and requests on the Vice Principal page */
+.vp summary { cursor:pointer; list-style:none; display:flex; align-items:center; gap:12px; }
+.vp summary::-webkit-details-marker { display:none; }
+.vp summary::after { content:''; flex:none; margin-left:auto; width:9px; height:9px; border:solid var(--lilac); border-width:0 3px 3px 0; transform:rotate(45deg); transition:transform .2s; }
+.vp details[open] > summary::after { transform:rotate(225deg); }
+.panel { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:0 16px; margin-top:14px; }
+.panel[open] { padding-bottom:14px; }
+.panel > summary { padding:16px 0; }
+.panel h2 { margin:0; font-size:1.1rem; }
+.panel summary i { font-style:normal; font-size:1.4rem; }
+.vp .entry { padding:0 14px; margin-top:10px; background:var(--bg); }
+.vp .entry[open] { padding-bottom:14px; }
+.entry summary { padding:14px 0; }
+.entry summary small { display:block; color:var(--soft); }
+.pill { flex:none; margin-left:auto; padding:3px 12px; border-radius:99px; border:1.5px solid var(--c); color:var(--c); font-size:.8rem; font-weight:800; }
+.entry summary::after { margin-left:0 !important; }
+.panel summary::after { margin-right:6px; }
+#all { margin-top:20px; }
+@media screen and (prefers-reduced-motion:no-preference) { .vp details[open] > :not(summary) { animation:rise .3s ease-out both; } }

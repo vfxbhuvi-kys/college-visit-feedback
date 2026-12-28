@@ -17,6 +17,9 @@ function count(n) {
   return node;
 }
 
+// Requests the Vice Principal has opened stay open when the list is redrawn.
+const opened = new Set();
+
 async function load() {
   const q = new URLSearchParams(['from', 'to'].map((k) => [k, $(k).value]).filter(([, v]) => v));
   const res = await fetch(`/api/admin/feedback?${q}`);
@@ -72,8 +75,12 @@ function entry(r) {
     const res = await fetch(`/api/admin/feedback/${r.id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status, reply: reply.value }) });
     if (res.ok || res.status === 401) load(); else note.textContent = ' Not saved. Try again.';
   };
-  return el('article', { className: `sheet entry ${solved ? 'solved' : 'open'}` },
-    el('p', {}, el('b', {}, r.name), `, ${r.department}, passed out ${r.passed_year}`),
+  const worst = ['bad', 'okay', 'good'].find((k) => r.visits.some((v) => v.rating === k));
+  const card = el('details', { className: `sheet entry ${solved ? 'solved' : 'open'}`, open: opened.has(r.id) },
+    el('summary', {},
+      el('span', {}, el('b', {}, `${{ bad: '😞', okay: '😐', good: '😀' }[worst]} ${r.name}`), el('small', {}, `${r.purpose}, ${new Date(r.created_at).toLocaleDateString('en-IN')}`)),
+      el('span', { className: `pill ${solved ? 'good' : 'okay'}` }, solved ? 'Solved' : 'Open')),
+    el('p', {}, `${r.department}, passed out ${r.passed_year}`),
     el('p', {}, `${new Date(r.created_at).toLocaleString('en-IN')}. Came for: ${r.purpose}. Work done: ${r.outcome}. Ref ${r.ref}.`),
     el('p', {}, ...r.visits.map((v) => el('span', { className: `tag ${v.rating}` }, `${v.office}: ${v.rating}${v.problems?.length ? ` (${v.problems.join(', ')})` : ''}. `))),
     el('p', {}, `Times came: ${r.times}. Waited: ${r.wait}.`),
@@ -86,7 +93,23 @@ function entry(r) {
       el('button', { className: 'quiet', onclick: () => save(r.status) }, 'Save reply'),
       el('button', { onclick: () => save(solved ? 'open' : 'solved') }, solved ? 'Reopen' : 'Mark as solved')),
     note);
+  card.addEventListener('toggle', () => (card.open ? opened.add(r.id) : opened.delete(r.id)));
+  return card;
 }
+
+$('all').addEventListener('click', () => {
+  const open = $('all').getAttribute('aria-pressed') !== 'true';
+  for (const d of document.querySelectorAll('#dash details')) d.open = open;
+  $('all').setAttribute('aria-pressed', open);
+  $('all').textContent = open ? 'Close all' : 'Open all';
+});
+// The PDF shows everything, then the page goes back to how it was.
+let closed = [];
+addEventListener('beforeprint', () => {
+  closed = [...document.querySelectorAll('#dash details:not([open])')];
+  for (const d of closed) d.open = true;
+});
+addEventListener('afterprint', () => { for (const d of closed) d.open = false; });
 
 $('login').addEventListener('submit', async (e) => {
   e.preventDefault();

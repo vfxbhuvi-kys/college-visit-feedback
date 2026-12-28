@@ -24,22 +24,28 @@
   <p id="period"></p>
   <h2 id="summary" role="status"></h2>
   <div class="stats" id="stats"></div>
-  <h2>Where students face trouble</h2>
-  <p><span class="tag good">Green: good.</span> <span class="tag okay">Amber: okay.</span> <span class="tag bad">Red: bad.</span> The office with the most bad ratings is first.</p>
-  <div id="offices"></div>
-  <h2>Most common problems</h2>
-  <ul id="problems"></ul>
-  <h2>What students want improved</h2>
-  <ul id="wanted"></ul>
-  <h2>Staff thanked by students</h2>
-  <ul id="thanked"></ul>
-  <h2>All requests</h2>
-  <div class="tabs noprint" role="group" aria-label="Show requests">
-    <button type="button" data-show="all" aria-pressed="true">All</button>
-    <button type="button" data-show="open" aria-pressed="false">Open</button>
-    <button type="button" data-show="solved" aria-pressed="false">Solved</button>
-  </div>
-  <div id="list"></div>
+  <button type="button" class="quiet noprint" id="all" aria-pressed="false">Open all</button>
+  <details class="panel" open><summary><i aria-hidden="true">🏢</i><h2>Where students face trouble</h2></summary>
+    <p><span class="tag good">Green: good.</span> <span class="tag okay">Amber: okay.</span> <span class="tag bad">Red: bad.</span> The office with the most bad ratings is first.</p>
+    <div id="offices"></div>
+  </details>
+  <details class="panel"><summary><i aria-hidden="true">⚠️</i><h2>Most common problems</h2></summary>
+    <ul id="problems"></ul>
+  </details>
+  <details class="panel"><summary><i aria-hidden="true">💡</i><h2>What students want improved</h2></summary>
+    <ul id="wanted"></ul>
+  </details>
+  <details class="panel"><summary><i aria-hidden="true">🙏</i><h2>Staff thanked by students</h2></summary>
+    <ul id="thanked"></ul>
+  </details>
+  <details class="panel" open><summary><i aria-hidden="true">📨</i><h2>All requests</h2></summary>
+    <div class="tabs noprint" role="group" aria-label="Show requests">
+      <button type="button" data-show="all" aria-pressed="true">All</button>
+      <button type="button" data-show="open" aria-pressed="false">Open</button>
+      <button type="button" data-show="solved" aria-pressed="false">Solved</button>
+    </div>
+    <div id="list"></div>
+  </details>
 </div>
 </main>
 <script src="/config.js"></script><script src="/admin.js"></script>
