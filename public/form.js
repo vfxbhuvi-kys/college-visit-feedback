@@ -22,16 +22,18 @@ $('lang').addEventListener('click', () => setLanguage(lang === 'ta' ? 'en' : 'ta
 
 $('college').textContent = CONFIG.college;
 $('place').textContent = CONFIG.place || '';
-for (const [id, list] of [['department', CONFIG.departments], ['purpose', CONFIG.purposes]]) {
-  $(id).append(...[['Choose one', ''], ...list.map((v) => [v, v])].map(([text, value]) => {
-    const option = new Option(text, value);
-    option.dataset.i18n = text;
-    return option;
-  }));
-}
+const option = (text, value = text) => {
+  const node = new Option(text, value);
+  node.dataset.i18n = text;
+  return node;
+};
+$('department').append(option('Choose one', ''),
+  ...CONFIG.departments.map(({ group, code, courses }) => el('optgroup', { label: group }, ...courses.map((c) => option(`${c} - ${code}`)))),
+  option('Other'));
+$('purpose').append(option('Choose one', ''), ...CONFIG.purposes.map((p) => option(p)));
 $('passedYear').max = new Date().getFullYear();
-const PROBLEMS = ['Long queue', 'Staff not available', 'Asked to come again', 'No clear information', 'Extra documents asked', 'Rude behaviour'];
-const IDEAS = ['Apply for certificates online', 'Faster processing', 'One counter for everything', 'Clear list of documents', 'Better signboards', 'Seats and drinking water'];
+const PROBLEMS = ['Long queue', 'Staff not available', 'Asked to come again', 'No clear information', 'Extra documents asked', 'Rude behaviour', 'Other problem'];
+const IDEAS = ['Apply for certificates online', 'Faster processing', 'One counter for everything', 'Clear list of documents', 'Better signboards', 'Seats and drinking water', 'Nothing, all was good'];
 const ICONS = { 'College office': '🏛️', 'Exam cell': '📝', 'Accounts': '💳', 'My department (HOD)': '🎓', 'Library': '📚', "Principal's office": '🖋️' };
 $('offices').append(...CONFIG.offices.map((o) => chip('checkbox', 'office', o, o, '', ICONS[o] || '🏢')));
 
@@ -65,20 +67,32 @@ function grade() {
   $('grade').className = `result ${marks.includes('bad') ? 'bad' : 'good'}`;
 }
 
-// How much of the form is filled: the eight things that are compulsory.
+// How much of the form is filled: the twelve things that are compulsory.
 function progress() {
   const form = $('form');
   const stops = [...$('route').children];
   const done = [
     ...['name', 'department', 'passedYear', 'purpose'].map((id) => $(id).value.trim()),
-    stops.length && stops.every((s) => s.querySelector('input[type=radio]:checked')),
+    stops.length && stops.every((s) => {
+      const mark = s.querySelector('input[type=radio]:checked')?.value;
+      return mark === 'good' || (mark && s.querySelector('input[type=checkbox]:checked'));
+    }),
+    ...['thanks-to', 'comment'].map((id) => $(id).value.trim()),
+    form.querySelector('input[name=stars]:checked'),
+    $('ideas').querySelector('input:checked'),
     ...['times', 'wait', 'outcome'].map((n) => form.querySelector(`input[name=${n}]:checked`)),
   ].filter(Boolean).length;
   $('meter').value = done;
-  if ($('count').textContent !== `${done}/8`) $('count').textContent = `${done}/8`;
+  if ($('count').textContent !== `${done}/12`) $('count').textContent = `${done}/12`;
 }
 for (const type of ['input', 'change']) $('form').addEventListener(type, progress);
 $('offices').addEventListener('change', progress);
+// "Nothing" and the other ideas cancel each other.
+$('ideas').addEventListener('change', (e) => {
+  const nothing = (box) => box.value === 'Nothing, all was good';
+  if (e.target.checked) for (const box of $('ideas').querySelectorAll('input')) if (nothing(box) !== nothing(e.target)) box.checked = false;
+  progress();
+});
 
 // Speaking the comment, only on browsers that can do it.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -87,7 +101,7 @@ if (Speech) {
   $('speak').addEventListener('click', () => {
     const listener = new Speech();
     listener.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
-    listener.onresult = (e) => { $('comment').value = `${$('comment').value} ${e.results[0][0].transcript}`.trim().slice(0, 1000); };
+    listener.onresult = (e) => { $('comment').value = `${$('comment').value} ${e.results[0][0].transcript}`.trim().slice(0, 1000); progress(); };
     listener.onend = () => { $('speak').disabled = false; };
     listener.onerror = () => { $('error').textContent = t('Could not hear you. Please type instead.'); };
     $('speak').disabled = true;

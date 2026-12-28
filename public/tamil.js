@@ -1,7 +1,13 @@
 // Tamil for the student form. The English text is the key; add a line when you add a new name in config.js.
 const TAMIL = {
-  'How was your visit overall? (optional)': 'மொத்தத்தில் உங்கள் வருகை எப்படி இருந்தது? (விருப்பம்)',
-  'What should the college improve? (optional)': 'கல்லூரி எதை மேம்படுத்த வேண்டும்? (விருப்பம்)',
+  'Other problem': 'வேறு பிரச்சனை', 'Nothing, all was good': 'எதுவும் இல்லை, எல்லாம் நன்றாக இருந்தது',
+  'Tap what went wrong for each office you marked Okay or Bad.': 'பரவாயில்லை அல்லது மோசம் என்று குறித்த ஒவ்வொரு அலுவலகத்திற்கும் என்ன பிரச்சனை என்பதைத் தொடவும்.',
+  'Give your visit a star rating.': 'உங்கள் வருகைக்கு நட்சத்திர மதிப்பீடு தரவும்.',
+  'Choose what the college should improve.': 'கல்லூரி எதை மேம்படுத்த வேண்டும் என்று தேர்ந்தெடுக்கவும்.',
+  'Write the name of the staff member who helped you, or write No one.': 'உங்களுக்கு உதவிய ஊழியரின் பெயரை எழுதவும், அல்லது யாரும் இல்லை என எழுதவும்.',
+  'Tell us about your visit in the last box.': 'கடைசிப் பெட்டியில் உங்கள் வருகையைப் பற்றி எழுதவும்.',
+  'How was your visit overall?': 'மொத்தத்தில் உங்கள் வருகை எப்படி இருந்தது?',
+  'What should the college improve?': 'கல்லூரி எதை மேம்படுத்த வேண்டும்?',
   'Apply for certificates online': 'சான்றிதழுக்கு இணையத்தில் விண்ணப்பம்', 'Faster processing': 'விரைவான வேலை', 'One counter for everything': 'எல்லாவற்றுக்கும் ஒரே கவுண்டர்',
   'Clear list of documents': 'தேவையான ஆவணங்களின் தெளிவான பட்டியல்', 'Better signboards': 'நல்ல வழிகாட்டிப் பலகைகள்', 'Seats and drinking water': 'இருக்கைகள் மற்றும் குடிநீர்',
   'Filled': 'நிரப்பியது',
@@ -35,8 +41,8 @@ const TAMIL = {
   'Yes': 'ஆம்',
   'Partly': 'ஓரளவு',
   'No': 'இல்லை',
-  'Did any staff member help you well? Thank them by name (optional)': 'உங்களுக்கு நன்றாக உதவிய ஊழியர் யார்? பெயர் சொல்லி நன்றி கூறுங்கள் (விருப்பம்)',
-  'Anything else to tell us? (optional)': 'வேறு ஏதேனும் சொல்ல விரும்புகிறீர்களா? (விருப்பம்)',
+  'Which staff member helped you well? Write their name, or "No one"': 'உங்களுக்கு நன்றாக உதவிய ஊழியர் யார்? அவர் பெயரை எழுதவும், அல்லது "யாரும் இல்லை" என எழுதவும்',
+  'Tell us about your visit': 'உங்கள் வருகையைப் பற்றிச் சொல்லுங்கள்',
   'Send feedback': 'கருத்தை அனுப்பு',
   'Thank you. Your feedback reached us.': 'நன்றி. உங்கள் கருத்து எங்களுக்குக் கிடைத்தது.',
   'RECEIVED': 'பெறப்பட்டது',
@@ -54,8 +60,8 @@ const TAMIL = {
   'No reply yet.': 'இன்னும் பதில் இல்லை.',
   'Could not reach the college server. Check your internet and try again.': 'கல்லூரி இணையதளத்தைத் தொடர்பு கொள்ள முடியவில்லை. இணைய இணைப்பைச் சரிபார்த்து மீண்டும் முயலவும்.',
 
-  'Tamil': 'தமிழ்', 'English': 'ஆங்கிலம்', 'Mathematics': 'கணிதம்', 'Physics': 'இயற்பியல்', 'Chemistry': 'வேதியியல்',
-  'Computer Science': 'கணினி அறிவியல்', 'Commerce': 'வணிகவியல்', 'BBA': 'பி.பி.ஏ', 'Other': 'மற்றவை',
+  // Course names stay in English, as the college writes them.
+  'Other': 'மற்றவை',
   'Marksheet': 'மதிப்பெண் சான்றிதழ்', 'Transfer certificate': 'மாற்றுச் சான்றிதழ் (TC)', 'Degree certificate': 'பட்டச் சான்றிதழ்',
   'Bonafide certificate': 'போனஃபைட் சான்றிதழ்', 'Fee matter': 'கட்டணம் தொடர்பாக',
   'College office': 'கல்லூரி அலுவலகம்', 'Exam cell': 'தேர்வுப் பிரிவு', 'Accounts': 'கணக்குப் பிரிவு',

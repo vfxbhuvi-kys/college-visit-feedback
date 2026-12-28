@@ -4,7 +4,7 @@
 <body>
 <header><div><div class="banner"><img class="emblem" src="/college-logo.png" alt="Guru Nanak College emblem" width="96" height="96"><p class="college"><span id="college"></span><small id="place"></small></p></div><h1 data-i18n>Now you give the marks</h1><p data-i18n>You studied here and got your marksheet. Today, fill in ours. It takes about one minute.</p><button type="button" class="lang" id="lang" lang="ta">தமிழ்</button></div></header>
 <main>
-<div class="progress" id="progress"><span><span data-i18n>Filled</span> <b id="count">0/8</b></span><progress id="meter" max="8" value="0"></progress></div>
+<div class="progress" id="progress"><span><span data-i18n>Filled</span> <b id="count">0/12</b></span><progress id="meter" max="12" value="0"></progress></div>
 <form id="form" novalidate>
   <h2 data-i18n>Your details</h2>
   <label for="name" data-i18n>Name</label><input id="name" name="name" maxlength="80" autocomplete="name" required>
@@ -39,7 +39,7 @@
     <label><input type="radio" name="outcome" value="partly"><span data-i18n>Partly</span></label>
     <label><input type="radio" name="outcome" value="no"><span data-i18n>No</span></label>
   </div>
-  <h2 data-i18n>How was your visit overall? (optional)</h2>
+  <h2 data-i18n>How was your visit overall?</h2>
   <div class="chips stars">
     <label><input type="radio" name="stars" value="1" aria-label="1 / 5"><span aria-hidden="true">★</span></label>
     <label><input type="radio" name="stars" value="2" aria-label="2 / 5"><span aria-hidden="true">★</span></label>
@@ -47,10 +47,10 @@
     <label><input type="radio" name="stars" value="4" aria-label="4 / 5"><span aria-hidden="true">★</span></label>
     <label><input type="radio" name="stars" value="5" aria-label="5 / 5"><span aria-hidden="true">★</span></label>
   </div>
-  <h2 data-i18n>What should the college improve? (optional)</h2>
+  <h2 data-i18n>What should the college improve?</h2>
   <div class="chips" id="ideas"></div>
-  <label for="thanks-to" data-i18n>Did any staff member help you well? Thank them by name (optional)</label><input id="thanks-to" name="thanks" maxlength="100">
-  <label for="comment" data-i18n>Anything else to tell us? (optional)</label><textarea id="comment" name="comment" rows="4" maxlength="1000"></textarea>
+  <label for="thanks-to" data-i18n>Which staff member helped you well? Write their name, or "No one"</label><input id="thanks-to" name="thanks" maxlength="100" required>
+  <label for="comment" data-i18n>Tell us about your visit</label><textarea id="comment" name="comment" rows="4" maxlength="1000" required></textarea>
   <button type="button" class="quiet speak" id="speak" hidden><span aria-hidden="true">🎤 </span><span data-i18n>Speak instead of typing</span></button>
   <p class="error" id="error" role="alert"></p>
   <button class="wideButton" data-i18n>Send feedback</button>

@@ -29,10 +29,12 @@ test.before(async () => {
 test.after(async () => { server.close(); await db.end(); });
 
 test('rejects missing compulsory details', async () => {
-  for (const key of ['name', 'department', 'passedYear', 'purpose', 'visits', 'outcome', 'times', 'wait']) {
+  for (const key of ['name', 'department', 'passedYear', 'purpose', 'visits', 'outcome', 'times', 'wait', 'stars', 'ideas', 'thanks', 'comment']) {
     const res = await call('/api/feedback', { ...good, [key]: key === 'visits' ? [] : '' });
     assert.strictEqual(res.status, 400, key);
   }
+  const noReason = await call('/api/feedback', { ...good, visits: [{ office: 'Exam cell', rating: 'okay' }] });
+  assert.strictEqual(noReason.status, 400, 'problem');
 });
 
 let ref;
