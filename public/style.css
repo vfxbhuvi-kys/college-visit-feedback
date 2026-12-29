@@ -169,3 +169,19 @@ progress::-moz-progress-bar { background:var(--lilac); }
 .report th, .report td { border:1px solid #c9bfe8; padding:7px 10px; text-align:left; }
 .report td { font-weight:800; color:var(--c, #1d1640); }
 .report td.gold { color:#b77900; letter-spacing:2px; }
+/* Mood: the header leans to the colour of the star rating */
+@property --mood { syntax:'<color>'; inherits:false; initial-value:#6d28d9; }
+@property --deep { syntax:'<color>'; inherits:false; initial-value:#3b1573; }
+@media screen {
+  header { background:radial-gradient(120% 130% at 50% 0, var(--mood) 0, var(--deep) 45%, #1a0d33 100%); transition:--mood .8s, --deep .8s; }
+  body:has(input[name=stars][value="1"]:checked) header { --mood:#be123c; --deep:#6b1030; }
+  body:has(input[name=stars][value="2"]:checked) header { --mood:#c2410c; --deep:#6a2410; }
+  body:has(input[name=stars][value="3"]:checked) header { --mood:#a16207; --deep:#4f3310; }
+  body:has(input[name=stars][value="4"]:checked) header { --mood:#0f766e; --deep:#0d3f45; }
+  body:has(input[name=stars][value="5"]:checked) header { --mood:#15803d; --deep:#0c4429; }
+}
+/* The skipped answer */
+.why { margin:14px 0 6px; font-weight:800; color:var(--bad); }
+.missing { outline:2px solid var(--bad); outline-offset:6px; border-radius:16px; }
+@media (prefers-reduced-motion:no-preference) { .missing { animation:nudge .5s; } }
+@keyframes nudge { 25% { transform:translateX(-8px); } 50% { transform:translateX(8px); } 75% { transform:translateX(-4px); } }

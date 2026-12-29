@@ -137,6 +137,59 @@ async function request(url, body) {
 }
 const message = (e) => (e instanceof TypeError || e instanceof SyntaxError ? t('Unable to reach the college server. Please check your internet connection and try again.') : t(e.message));
 
+// The first compulsory answer still missing, in the order it appears on the page.
+function firstMissing() {
+  const form = $('form');
+  const filled = (id) => () => $(id).value.trim();
+  const picked = (name) => () => form.querySelector(`input[name=${name}]:checked`);
+  const group = (name) => () => form.querySelector(`input[name=${name}]`).closest('.chips');
+  const year = () => { const y = Number($('passedYear').value); return Number.isInteger(y) && y >= 1970 && y <= new Date().getFullYear(); };
+  const checks = [
+    [filled('name'), () => $('name'), 'Please enter your full name.'],
+    [filled('department'), () => $('department'), 'Please select your course.'],
+    [year, () => $('passedYear'), 'Please enter your year of completion.'],
+    [filled('purpose'), () => $('purpose'), 'Please select the purpose of your visit.'],
+    [() => $('route').children.length, () => $('offices'), 'Please select the offices you visited and rate each one.'],
+    ...[...$('route').children].flatMap((stop) => {
+      const mark = () => stop.querySelector('input[type=radio]:checked')?.value;
+      return [
+        [mark, () => stop, 'Please rate your visit to', stop.dataset.office],
+        [() => mark() === 'good' || stop.querySelector('input[type=checkbox]:checked'), () => stop.querySelector('.problems'), 'Please select the difficulty faced at each office rated Average or Poor.'],
+      ];
+    }),
+    [picked('times'), group('times'), 'Please state the number of visits made.'],
+    [picked('wait'), group('wait'), 'Please state your waiting time.'],
+    [picked('outcome'), group('outcome'), 'Please state whether your work was completed.'],
+    [picked('stars'), group('stars'), 'Please give your visit a star rating.'],
+    [() => $('ideas').querySelector('input:checked'), () => $('ideas'), 'Please select at least one suggested improvement.'],
+    [filled('thanks-to'), () => $('thanks-to'), 'Please name the staff member who assisted you, or write No one.'],
+    [filled('comment'), () => $('comment'), 'Please describe your experience in the last box.'],
+  ];
+  const found = checks.find(([done]) => !done());
+  if (!found) return null;
+  const [done, where, text, office] = found;
+  return { done, node: where(), text, office };
+}
+
+// Takes the student to the skipped answer and says what is needed, right there.
+let guide = null;
+function clearGuide() {
+  guide?.node.classList.remove('missing');
+  guide?.note.remove();
+  guide = null;
+}
+function showGuide({ done, node, text, office }) {
+  clearGuide();
+  const note = el('p', { className: 'why', role: 'alert' }, words(text), office ? el('span', {}, ' ', words(office)) : '');
+  node.classList.add('missing');
+  node.before(note);
+  guide = { done, node, note };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  note.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+  (node.matches('input, select, textarea') ? node : node.querySelector('input'))?.focus({ preventScroll: true });
+}
+for (const type of ['input', 'change']) $('form').addEventListener(type, () => { if (guide?.done()) clearGuide(); });
+
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const data = Object.fromEntries(new FormData(e.target));
@@ -144,8 +197,10 @@ $('form').addEventListener('submit', async (e) => {
   data.visits = stops.map((s) => ({ office: s.dataset.office, rating: s.querySelector('input[type=radio]:checked')?.value,
     problems: [...s.querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value) }));
   data.ideas = [...$('ideas').querySelectorAll('input:checked')].map((c) => c.value);
-  const missed = data.visits.find((v) => !v.rating);
-  if (missed) { $('error').textContent = `${t('Please rate your visit to')} ${t(missed.office)}.`; return; }
+  clearGuide();
+  $('error').textContent = '';
+  const missing = firstMissing();
+  if (missing) return showGuide(missing);
   const button = e.target.querySelector('button.wideButton');
   button.disabled = true;
   $('error').textContent = '';
