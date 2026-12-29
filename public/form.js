@@ -27,10 +27,10 @@ const option = (text, value = text) => {
   node.dataset.i18n = text;
   return node;
 };
-$('department').append(option('Choose one', ''),
+$('department').append(option('Select an option', ''),
   ...CONFIG.departments.map(({ group, code, courses }) => el('optgroup', { label: group }, ...courses.map((c) => option(`${c} - ${code}`)))),
   option('Other'));
-$('purpose').append(option('Choose one', ''), ...CONFIG.purposes.map((p) => option(p)));
+$('purpose').append(option('Select an option', ''), ...CONFIG.purposes.map((p) => option(p)));
 $('passedYear').max = new Date().getFullYear();
 const PROBLEMS = ['Long queue', 'Staff not available', 'Asked to come again', 'No clear information', 'Extra documents asked', 'Rude behaviour', 'Other problem'];
 const IDEAS = ['Apply for certificates online', 'Faster processing', 'One counter for everything', 'Clear list of documents', 'Better signboards', 'Seats and drinking water', 'Nothing, all was good'];
@@ -43,9 +43,9 @@ $('offices').addEventListener('change', (e) => {
   const { value, checked } = e.target;
   const i = CONFIG.offices.indexOf(value);
   if (!checked) { $(`stop${i}`).remove(); return grade(); }
-  const faces = [['good', '😀 ', 'Good'], ['okay', '😐 ', 'Okay'], ['bad', '😞 ', 'Bad']].map(([v, face, label]) => chip('radio', `rate${i}`, v, label, v, face));
+  const faces = [['good', '😀 ', 'Good'], ['okay', '😐 ', 'Average'], ['bad', '😞 ', 'Poor']].map(([v, face, label]) => chip('radio', `rate${i}`, v, label, v, face));
   const stop = el('li', { id: `stop${i}` }, el('b', {}, words(value)), el('div', { className: 'chips', role: 'group', ariaLabel: value }, ...faces));
-  const tags = el('div', { className: 'problems', hidden: true }, el('p', {}, words('What went wrong? Tap all that apply')),
+  const tags = el('div', { className: 'problems', hidden: true }, el('p', {}, words('Please select the difficulties you faced')),
     el('div', { className: 'chips' }, ...PROBLEMS.map((p) => chip('checkbox', `problem${i}`, p, p))));
   stop.append(tags);
   stop.addEventListener('change', (ev) => { if (ev.target.type === 'radio') tags.hidden = ev.target.value === 'good'; });
@@ -61,10 +61,29 @@ function grade() {
   $('marksheet').hidden = !stops.length;
   const marks = stops.map((s) => s.querySelector('input[type=radio]:checked')?.value);
   const result = !stops.length || marks.includes(undefined) ? ''
-    : marks.includes('bad') ? 'Result: needs improvement'
-    : marks.includes('okay') ? 'Result: pass' : 'Result: first class';
+    : marks.includes('bad') ? 'Overall result: Needs improvement'
+    : marks.includes('okay') ? 'Overall result: Satisfactory' : 'Overall result: Excellent';
   $('grade').replaceChildren(...(result ? [words(result)] : []));
   $('grade').className = `result ${marks.includes('bad') ? 'bad' : 'good'}`;
+}
+
+// The student's answers, written up as a marksheet for the college.
+function report() {
+  const form = $('form');
+  const picked = (name) => {
+    const span = form.querySelector(`input[name=${name}]:checked`)?.nextElementSibling;
+    return span ? words(span.dataset.i18n || span.textContent) : '';
+  };
+  const marks = [...$('route').children].map((s) => [s.dataset.office, s.querySelector('input[type=radio]:checked')?.value]).filter(([, m]) => m);
+  $('report').hidden = !marks.length;
+  const stars = Number(form.querySelector('input[name=stars]:checked')?.value || 0);
+  const row = (label, value, cls = '') => el('tr', {}, el('th', { scope: 'row' }, words(label)), el('td', { className: cls }, value));
+  $('who').textContent = [$('name').value.trim(), $('department').value].filter(Boolean).join(', ');
+  $('rows').replaceChildren(
+    ...marks.map(([office, m]) => row(office, words({ good: 'Good', okay: 'Average', bad: 'Poor' }[m]), m)),
+    ...[['Number of visits', picked('times')], ['Waiting time', picked('wait')], ['Work completed', picked('outcome')]].filter(([, v]) => v).map(([k, v]) => row(k, v)),
+    ...(stars ? [row('Overall', '★'.repeat(stars) + '☆'.repeat(5 - stars), 'gold')] : []),
+  );
 }
 
 // How much of the form is filled: the twelve things that are compulsory.
@@ -82,6 +101,7 @@ function progress() {
     $('ideas').querySelector('input:checked'),
     ...['times', 'wait', 'outcome'].map((n) => form.querySelector(`input[name=${n}]:checked`)),
   ].filter(Boolean).length;
+  report();
   $('meter').value = done;
   if ($('count').textContent !== `${done}/12`) $('count').textContent = `${done}/12`;
 }
@@ -103,7 +123,7 @@ if (Speech) {
     listener.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
     listener.onresult = (e) => { $('comment').value = `${$('comment').value} ${e.results[0][0].transcript}`.trim().slice(0, 1000); progress(); };
     listener.onend = () => { $('speak').disabled = false; };
-    listener.onerror = () => { $('error').textContent = t('Could not hear you. Please type instead.'); };
+    listener.onerror = () => { $('error').textContent = t('Voice input was not recognised. Please type instead.'); };
     $('speak').disabled = true;
     listener.start();
   });
@@ -115,7 +135,7 @@ async function request(url, body) {
   if (!res.ok) throw new Error(data.error);
   return data;
 }
-const message = (e) => (e instanceof TypeError || e instanceof SyntaxError ? t('Could not reach the college server. Check your internet and try again.') : t(e.message));
+const message = (e) => (e instanceof TypeError || e instanceof SyntaxError ? t('Unable to reach the college server. Please check your internet connection and try again.') : t(e.message));
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -125,7 +145,7 @@ $('form').addEventListener('submit', async (e) => {
     problems: [...s.querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value) }));
   data.ideas = [...$('ideas').querySelectorAll('input:checked')].map((c) => c.value);
   const missed = data.visits.find((v) => !v.rating);
-  if (missed) { $('error').textContent = `${t('Rate your visit to')} ${t(missed.office)}.`; return; }
+  if (missed) { $('error').textContent = `${t('Please rate your visit to')} ${t(missed.office)}.`; return; }
   const button = e.target.querySelector('button.wideButton');
   button.disabled = true;
   $('error').textContent = '';
@@ -134,6 +154,7 @@ $('form').addEventListener('submit', async (e) => {
     $('ref').textContent = ref;
     $('today').textContent = new Date().toLocaleDateString('en-IN');
     e.target.hidden = true;
+    $('thanks').insertBefore($('report'), $('thanks').lastElementChild); // their copy, under the reference number
     $('progress').hidden = true;
     $('thanks').hidden = false;
     $('thanks').focus();
@@ -148,7 +169,7 @@ $('check').addEventListener('submit', async (e) => {
   e.preventDefault();
   try {
     const s = await request(`/api/status?ref=${encodeURIComponent($('code').value.trim())}`);
-    $('result').textContent = `${s.status === 'solved' ? t('Solved.') : t('Waiting.')} ${s.reply || t('No reply yet.')}`;
+    $('result').textContent = `${s.status === 'solved' ? t('Resolved.') : t('Pending.')} ${s.reply || t('No reply has been received yet.')}`;
   } catch (err) {
     $('result').textContent = message(err);
   }

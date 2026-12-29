@@ -161,3 +161,11 @@ progress::-moz-progress-bar { background:var(--lilac); }
 #all { margin-top:20px; }
 @media screen and (prefers-reduced-motion:no-preference) { .vp details[open] > :not(summary) { animation:rise .3s ease-out both; } }
 .vp button.quiet.logout { border-color:var(--bad); color:var(--bad); }
+/* The marksheet the student fills in for the college: cream paper on the night page */
+.report { margin-top:26px; padding:18px 16px; border-radius:14px; background:#fffaf0; color:#1d1640; border:3px double #6d28d9; --good:#137a45; --okay:#8a5a00; --bad:#c0243a; }
+.report h2 { margin:0 0 4px; text-align:center; font-size:1.05rem; }
+.report p { margin:0 0 10px; text-align:center; font-weight:700; overflow-wrap:anywhere; }
+.report table { width:100%; border-collapse:collapse; font-size:.92rem; }
+.report th, .report td { border:1px solid #c9bfe8; padding:7px 10px; text-align:left; }
+.report td { font-weight:800; color:var(--c, #1d1640); }
+.report td.gold { color:#b77900; letter-spacing:2px; }

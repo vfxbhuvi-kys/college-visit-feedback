@@ -16,7 +16,7 @@ test('every word on the student form has Tamil', () => {
   const results = [...read('public/form.js').matchAll(/'(Result: [^']+)'/g)].map((m) => m[1]);
   const problems = JSON.parse(read('public/form.js').match(/const PROBLEMS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
   const ideas = JSON.parse(read('public/form.js').match(/const IDEAS = (\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  const words = [...ideas, ...problems, 'What went wrong? Tap all that apply', ...results, 'Other', ...purposes, ...offices, ...onPage, ...inScript, ...fromServer];
+  const words = ['Number of visits', 'Waiting time', 'Work completed', 'Overall', ...ideas, ...problems, 'Please select the difficulties you faced', ...results, 'Other', ...purposes, ...offices, ...onPage, ...inScript, ...fromServer];
   assert.ok(onPage.length > 25, 'page words are marked');
   assert.deepStrictEqual(words.filter((w) => !TA[w]), []);
 });
