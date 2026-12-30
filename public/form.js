@@ -107,7 +107,7 @@ function report() {
   );
 }
 
-// How much of the form is filled: the thirteen things that are compulsory.
+// How much of the form is filled: the twelve things that are compulsory.
 function progress() {
   const form = $('form');
   const stops = [...$('route').children];
@@ -118,14 +118,14 @@ function progress() {
       const mark = s.querySelector('input[type=radio]:checked')?.value;
       return mark === 'good' || (mark && s.querySelector('input[type=checkbox]:checked'));
     }),
-    ...['thanks-to', 'comment'].map((id) => $(id).value.trim()),
+    $('comment').value.trim(),
     form.querySelector('input[name=stars]:checked'),
     $('ideas').querySelector('input:checked'),
     ...['times', 'wait', 'outcome'].map((n) => form.querySelector(`input[name=${n}]:checked`)),
   ].filter(Boolean).length;
   report();
   $('meter').value = done;
-  if ($('count').textContent !== `${done}/13`) $('count').textContent = `${done}/13`;
+  if ($('count').textContent !== `${done}/12`) $('count').textContent = `${done}/12`;
 }
 for (const type of ['input', 'change']) $('form').addEventListener(type, progress);
 $('offices').addEventListener('change', progress);
@@ -186,7 +186,6 @@ function firstMissing() {
     [picked('outcome'), group('outcome'), 'Please state whether your work was completed.'],
     [picked('stars'), group('stars'), 'Please give your visit a star rating.'],
     [() => $('ideas').querySelector('input:checked'), () => $('ideas'), 'Please select at least one suggested improvement.'],
-    [filled('thanks-to'), () => $('thanks-to'), 'Please name the staff member who assisted you, or write No one.'],
     [filled('comment'), () => $('comment'), 'Please describe your experience in the last box.'],
   ];
   const found = checks.find(([done]) => !done());
