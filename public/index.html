@@ -4,13 +4,15 @@
 <body>
 <header><div><div class="banner"><img class="emblem" src="/college-logo.png" alt="Guru Nanak College emblem" width="96" height="96"><p class="college"><span id="college"></span><small id="place"></small></p></div><h1 data-i18n>Your Feedback Matters</h1><p data-i18n>As a graduate of this college, please share your experience of today’s visit. It takes about a minute.</p><button type="button" class="lang" id="lang" lang="ta">தமிழ்</button></div></header>
 <main>
-<div class="progress" id="progress"><span><span data-i18n>Filled</span> <b id="count">0/12</b></span><progress id="meter" max="12" value="0"></progress></div>
+<div class="progress" id="progress"><span><span data-i18n>Filled</span> <b id="count">0/13</b></span><progress id="meter" max="13" value="0"></progress></div>
 <form id="form" novalidate>
   <h2 data-i18n>Personal Details</h2>
   <label for="name" data-i18n>Full name</label><input id="name" name="name" maxlength="80" autocomplete="name" required>
+  <label for="registerNo" data-i18n>Register number</label><input id="registerNo" name="registerNo" maxlength="30" autocapitalize="characters" autocomplete="off" required>
   <label for="department" data-i18n>Course completed</label><select id="department" name="department" required></select>
   <label for="passedYear" data-i18n>Year of completion</label><input id="passedYear" name="passedYear" type="number" inputmode="numeric" min="1970" required>
   <label for="purpose" data-i18n>Purpose of your visit</label><select id="purpose" name="purpose" required></select>
+  <p class="typed" id="typed" hidden><span data-i18n>Your purpose</span>: <b id="typed-text"></b> <button type="button" class="quiet" id="edit-purpose" data-i18n>Change</button></p>
 
   <h2 data-i18n>Offices you visited</h2>
   <div class="chips tiles" id="offices"></div>
@@ -60,6 +62,14 @@
   <p class="error" id="error" role="alert"></p>
   <button class="wideButton" data-i18n>Submit feedback</button>
 </form>
+
+<dialog id="other" aria-labelledby="other-title">
+  <form method="dialog">
+    <h2 id="other-title" data-i18n>What is the purpose of your visit?</h2>
+    <textarea id="other-text" rows="3" maxlength="100" aria-labelledby="other-title"></textarea>
+    <div class="bar"><button value="save" data-i18n>Save</button><button class="quiet" value="cancel" data-i18n>Cancel</button></div>
+  </form>
+</dialog>
 
 <section id="thanks" class="sheet" hidden tabindex="-1">
   <h2 data-i18n>Thank you. Your feedback has been received.</h2>

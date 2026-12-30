@@ -80,7 +80,7 @@ function entry(r) {
     el('summary', {},
       el('span', {}, el('b', {}, `${{ bad: '😞', okay: '😐', good: '😀' }[worst]} ${r.name}`), el('small', {}, `${r.purpose}, ${new Date(r.created_at).toLocaleDateString('en-IN')}`)),
       el('span', { className: `pill ${solved ? 'good' : 'okay'}` }, solved ? 'Solved' : 'Open')),
-    el('p', {}, `${r.department}, passed out ${r.passed_year}`),
+    el('p', {}, `${r.register_no ? `Register no. ${r.register_no}. ` : ''}${r.department}, passed out ${r.passed_year}`),
     el('p', {}, `${new Date(r.created_at).toLocaleString('en-IN')}. Came for: ${r.purpose}. Work done: ${r.outcome}. Ref ${r.ref}.`),
     el('p', {}, ...r.visits.map((v) => el('span', { className: `tag ${v.rating}` }, `${v.office}: ${v.rating}${v.problems?.length ? ` (${v.problems.join(', ')})` : ''}. `))),
     el('p', {}, `Times came: ${r.times}. Waited: ${r.wait}.`),

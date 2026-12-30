@@ -8,7 +8,7 @@ const { createDb } = require('../lib/db');
 
 let server, base, db, cookie;
 const good = {
-  name: 'Asha K', department: 'Computer Science', passedYear: 2023, purpose: 'Marksheet',
+  name: 'Asha K', registerNo: ' 20bc 1234 ', department: 'Computer Science', passedYear: 2023, purpose: 'Marksheet',
   visits: [{ office: 'Exam cell', rating: 'bad', problems: ['Long queue', 'made up'] }, { office: 'Accounts', rating: 'good', problems: ['Long queue'] }],
   times: '3+', wait: 'over 2 hours', thanks: 'Mrs. Latha, office',
   outcome: 'partly', comment: '=HYPERLINK("x")', stars: '4', ideas: ['Faster processing', 'made up'],
@@ -29,9 +29,12 @@ test.before(async () => {
 test.after(async () => { server.close(); await db.end(); });
 
 test('rejects missing compulsory details', async () => {
-  for (const key of ['name', 'department', 'passedYear', 'purpose', 'visits', 'outcome', 'times', 'wait', 'stars', 'ideas', 'thanks', 'comment']) {
+  for (const key of ['name', 'registerNo', 'department', 'passedYear', 'purpose', 'visits', 'outcome', 'times', 'wait', 'stars', 'ideas', 'thanks', 'comment']) {
     const res = await call('/api/feedback', { ...good, [key]: key === 'visits' ? [] : '' });
     assert.strictEqual(res.status, 400, key);
+  }
+  for (const purpose of ['Other', 'Other:  ']) {
+    assert.strictEqual((await call('/api/feedback', { ...good, purpose })).status, 400, purpose);
   }
   const noReason = await call('/api/feedback', { ...good, visits: [{ office: 'Exam cell', rating: 'okay' }] });
   assert.strictEqual(noReason.status, 400, 'problem');
@@ -61,6 +64,7 @@ test('login, list, filter and download', async () => {
   assert.strictEqual(rows.length, 1);
   assert.strictEqual(rows[0].name, 'Asha K');
   assert.deepStrictEqual([rows[0].times, rows[0].wait, rows[0].thanks], ['3+', 'over 2 hours', 'Mrs. Latha, office']);
+  assert.strictEqual(rows[0].register_no, '20BC1234');
   assert.deepStrictEqual([rows[0].stars, rows[0].ideas], [4, ['Faster processing']]);
   const none = await (await call('/api/admin/feedback?from=2000-01-01&to=2000-01-02', null, { cookie })).json();
   assert.strictEqual(none.rows.length, 0);

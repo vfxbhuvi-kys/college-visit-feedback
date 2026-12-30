@@ -31,6 +31,27 @@ $('department').append(option('Select an option', ''),
   ...CONFIG.departments.map(({ group, code, courses }) => el('optgroup', { label: group }, ...courses.map((c) => option(`${c} - ${code}`)))),
   option('Other'));
 $('purpose').append(option('Select an option', ''), ...CONFIG.purposes.map((p) => option(p)));
+// "Other" purpose: a box opens for the student to type it.
+let otherPurpose = '';
+function showTyped() {
+  $('typed').hidden = !($('purpose').value === 'Other' && otherPurpose);
+  $('typed-text').textContent = otherPurpose;
+}
+function askPurpose() {
+  $('other-text').value = otherPurpose;
+  $('other').returnValue = ''; // so closing with Esc does not count as Save
+  $('other').showModal();
+  $('other-text').focus();
+}
+$('purpose').addEventListener('change', () => { if ($('purpose').value === 'Other') askPurpose(); showTyped(); });
+$('edit-purpose').addEventListener('click', askPurpose);
+$('other').addEventListener('close', () => {
+  if ($('other').returnValue === 'save') otherPurpose = $('other-text').value.trim();
+  if (!otherPurpose) $('purpose').value = '';
+  showTyped();
+  $('form').dispatchEvent(new Event('change')); // recount, and clear the guide if this was it
+});
+const purposeGiven = () => $('purpose').value && ($('purpose').value !== 'Other' || otherPurpose);
 $('passedYear').max = new Date().getFullYear();
 const PROBLEMS = ['Long queue', 'Staff not available', 'Asked to come again', 'No clear information', 'Extra documents asked', 'Rude behaviour', 'Other problem'];
 const IDEAS = ['Apply for certificates online', 'Faster processing', 'One counter for everything', 'Clear list of documents', 'Better signboards', 'Seats and drinking water', 'Nothing, all was good'];
@@ -78,7 +99,7 @@ function report() {
   $('report').hidden = !marks.length;
   const stars = Number(form.querySelector('input[name=stars]:checked')?.value || 0);
   const row = (label, value, cls = '') => el('tr', {}, el('th', { scope: 'row' }, words(label)), el('td', { className: cls }, value));
-  $('who').textContent = [$('name').value.trim(), $('department').value].filter(Boolean).join(', ');
+  $('who').textContent = [$('name').value.trim(), $('registerNo').value.trim().toUpperCase(), $('department').value].filter(Boolean).join(', ');
   $('rows').replaceChildren(
     ...marks.map(([office, m]) => row(office, words({ good: 'Good', okay: 'Average', bad: 'Poor' }[m]), m)),
     ...[['Number of visits', picked('times')], ['Waiting time', picked('wait')], ['Work completed', picked('outcome')]].filter(([, v]) => v).map(([k, v]) => row(k, v)),
@@ -86,12 +107,13 @@ function report() {
   );
 }
 
-// How much of the form is filled: the twelve things that are compulsory.
+// How much of the form is filled: the thirteen things that are compulsory.
 function progress() {
   const form = $('form');
   const stops = [...$('route').children];
   const done = [
-    ...['name', 'department', 'passedYear', 'purpose'].map((id) => $(id).value.trim()),
+    ...['name', 'registerNo', 'department', 'passedYear'].map((id) => $(id).value.trim()),
+    purposeGiven(),
     stops.length && stops.every((s) => {
       const mark = s.querySelector('input[type=radio]:checked')?.value;
       return mark === 'good' || (mark && s.querySelector('input[type=checkbox]:checked'));
@@ -103,7 +125,7 @@ function progress() {
   ].filter(Boolean).length;
   report();
   $('meter').value = done;
-  if ($('count').textContent !== `${done}/12`) $('count').textContent = `${done}/12`;
+  if ($('count').textContent !== `${done}/13`) $('count').textContent = `${done}/13`;
 }
 for (const type of ['input', 'change']) $('form').addEventListener(type, progress);
 $('offices').addEventListener('change', progress);
@@ -146,9 +168,11 @@ function firstMissing() {
   const year = () => { const y = Number($('passedYear').value); return Number.isInteger(y) && y >= 1970 && y <= new Date().getFullYear(); };
   const checks = [
     [filled('name'), () => $('name'), 'Please enter your full name.'],
+    [filled('registerNo'), () => $('registerNo'), 'Please enter your register number.'],
     [filled('department'), () => $('department'), 'Please select your course.'],
     [year, () => $('passedYear'), 'Please enter your year of completion.'],
     [filled('purpose'), () => $('purpose'), 'Please select the purpose of your visit.'],
+    [purposeGiven, () => $('purpose'), 'Please type the purpose of your visit.'],
     [() => $('route').children.length, () => $('offices'), 'Please select the offices you visited and rate each one.'],
     ...[...$('route').children].flatMap((stop) => {
       const mark = () => stop.querySelector('input[type=radio]:checked')?.value;
@@ -196,6 +220,7 @@ $('form').addEventListener('submit', async (e) => {
   const stops = [...$('route').children];
   data.visits = stops.map((s) => ({ office: s.dataset.office, rating: s.querySelector('input[type=radio]:checked')?.value,
     problems: [...s.querySelectorAll('input[type=checkbox]:checked')].map((c) => c.value) }));
+  if (data.purpose === 'Other') data.purpose = `Other: ${otherPurpose}`;
   data.ideas = [...$('ideas').querySelectorAll('input:checked')].map((c) => c.value);
   clearGuide();
   $('error').textContent = '';

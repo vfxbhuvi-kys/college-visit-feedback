@@ -1,5 +1,8 @@
 // Tamil for the student form. The English text is the key; add a line when you add a new name in config.js.
 const TAMIL = {
+  'Register number': 'பதிவு எண்', 'Please enter your register number.': 'உங்கள் பதிவு எண்ணை எழுதவும்.',
+  'What is the purpose of your visit?': 'நீங்கள் எதற்காக வந்தீர்கள்?', 'Please type the purpose of your visit.': 'வந்த காரணத்தை எழுதவும்.',
+  'Your purpose': 'உங்கள் காரணம்', 'Change': 'மாற்று', 'Save': 'சேமி', 'Cancel': 'ரத்து செய்',
   'Your Assessment of the College': 'கல்லூரிக்கு நீங்கள் தந்த மதிப்பெண் பட்டியல்',
   'Number of visits': 'வந்த முறைகள்', 'Waiting time': 'காத்திருந்த நேரம்', 'Work completed': 'வேலை முடிந்ததா', 'Overall': 'மொத்த மதிப்பீடு',
   'Other problem': 'வேறு பிரச்சனை', 'Nothing, all was good': 'எதுவும் இல்லை, எல்லாம் நன்றாக இருந்தது',
